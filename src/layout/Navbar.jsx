@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
-import { Menu, X, HeartPulse } from 'lucide-react';
+import { NavLink, useLocation, Link } from 'react-router-dom';
+import { Menu, X, HeartPulse, User } from 'lucide-react';
 import Button, { cn } from '../components/ui/Button';
+import { useAuth } from '../context/AuthContext';
 
 const Navbar = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const location = useLocation();
+    const { user, logout } = useAuth();
 
     const toggleMenu = () => setIsOpen(!isOpen);
 
@@ -60,9 +62,31 @@ const Navbar = () => {
                                 {link.name}
                             </NavLink>
                         ))}
-                        <NavLink to="/appointments">
-                            <Button size="sm">Book Appointment</Button>
-                        </NavLink>
+
+                        <div className="flex items-center gap-4 pl-4 border-l border-secondary-200">
+                            {user ? (
+                                <div className="flex items-center gap-4">
+                                    <Link to="/dashboard" className="text-sm font-medium text-secondary-700 hover:text-primary-600 flex items-center gap-2">
+                                        <div className="h-8 w-8 bg-primary-100 rounded-full flex items-center justify-center text-primary-600">
+                                            <User className="h-4 w-4" />
+                                        </div>
+                                        Dashboard
+                                    </Link>
+                                </div>
+                            ) : (
+                                <>
+                                    <Link to="/login" className="text-sm font-medium text-secondary-600 hover:text-primary-600">
+                                        Log In
+                                    </Link>
+                                    <Link to="/signup">
+                                        <Button size="sm">Sign Up</Button>
+                                    </Link>
+                                </>
+                            )}
+                            <Link to="/appointments">
+                                <Button size="sm" variant={user ? "default" : "outline"}>Book Now</Button>
+                            </Link>
+                        </div>
                     </nav>
 
                     {/* Mobile Menu Button */}
@@ -94,9 +118,28 @@ const Navbar = () => {
                                 {link.name}
                             </NavLink>
                         ))}
-                        <NavLink to="/appointments" className="mt-2 text-center">
-                            <Button className="w-full">Book Appointment</Button>
-                        </NavLink>
+                        <div className="border-t border-secondary-100 pt-4 flex flex-col gap-3">
+                            {user ? (
+                                <>
+                                    <Link to="/dashboard" className="flex items-center gap-2 py-2 px-4 rounded-lg hover:bg-secondary-50 text-secondary-700 font-medium">
+                                        <User className="h-4 w-4" /> Dashboard
+                                    </Link>
+                                    <button onClick={logout} className="text-left py-2 px-4 rounded-lg hover:bg-red-50 text-red-600 font-medium">
+                                        Log Out
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <Link to="/login" className="text-center py-2 text-secondary-600 font-medium">Log In</Link>
+                                    <Link to="/signup">
+                                        <Button className="w-full">Sign Up</Button>
+                                    </Link>
+                                </>
+                            )}
+                            <Link to="/appointments">
+                                <Button className="w-full" variant="outline">Book Appointment</Button>
+                            </Link>
+                        </div>
                     </nav>
                 </div>
             )}
